@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Revision 8 - Grade 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #fdf2f8; 
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            background-color: #f3f4f6;
+        }
+        .option-selected {
+            background-color: #3b82f6 !important;
+            color: white !important;
+            border-color: #3b82f6 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div id="app" class="w-full max-w-2xl">
+    <!-- Start Screen -->
+    <div id="start-screen" class="quiz-card p-10 text-center border-b-8 border-blue-500">
+        <h1 class="text-4xl font-bold text-blue-600 mb-6">Play and Revise 8 📚</h1>
+        <p class="text-gray-600 mb-10 text-lg">The test is updated! 30 questions are waiting for you. Read carefully and good luck!</p>
+        <div class="text-8xl mb-10">🚀</div>
+        <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-full text-xl shadow-lg transition-transform active:scale-95">
+            Start the Test
+        </button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="quiz-card hidden overflow-hidden">
+        <div class="bg-blue-100 h-3 w-full">
+            <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        
+        <div class="p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-count" class="text-blue-600 font-bold uppercase tracking-wider">Question 1 of 30</span>
+            </div>
+
+            <div id="visual-area" class="h-40 mb-6 flex items-center justify-center text-8xl">
+                <!-- Emoji visual here -->
+            </div>
+
+            <div id="question-text" class="text-2xl font-semibold text-gray-800 mb-8 text-center leading-relaxed">
+                <!-- Question text here -->
+            </div>
+
+            <div id="answer-area" class="space-y-3">
+                <!-- Options or Input here -->
+            </div>
+
+            <div class="mt-10 flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" disabled class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl shadow-md disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="quiz-card hidden p-12 text-center border-b-8 border-green-500">
+        <h2 class="text-3xl font-bold text-gray-800 mb-4 text-center">Test Finished! 🏁</h2>
+        
+        <div class="my-10">
+            <div id="final-score" class="text-7xl font-black text-blue-600 mb-2">0 / 30</div>
+            <div id="percentage" class="text-gray-400 text-xl font-bold">0% success rate</div>
+        </div>
+
+        <div id="grade-box" class="text-3xl font-bold p-6 bg-blue-50 rounded-2xl mb-10">
+            <!-- Grade -->
+        </div>
+
+        <button onclick="location.reload()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-10 rounded-full transition-colors">
+            Try Again
+        </button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { task: "Complete the sentence:", q: "Jessica Watson wrote a book about her ... .", type: "input", answer: ["journey"], visual: "⛵" },
+        { task: "Say the word:", q: "What is shown in the picture?", type: "choice", options: ["Mountain", "Beach", "Valley", "Desert"], answer: "Mountain", visual: "🏔️" },
+        { task: "Answer the question:", q: "Were you at school yesterday?", type: "choice", options: ["Yes, I was.", "Yes, I am.", "No, I didn't.", "Yes, I were."], answer: "Yes, I was.", visual: "🏫" },
+        { task: "Complete the question:", q: "What did you do ... night?", type: "input", answer: ["last"], visual: "🌙" },
+        { task: "Complete the question:", q: "Did ... help you with your homework?", type: "input", answer: ["anyone", "anybody"], visual: "🤝" },
+        { task: "Complete the sentence:", q: "I talked to my mum last ... .", type: "input", answer: ["night"], visual: "👩‍👦" },
+        { task: "Say the word:", q: "What is shown in the picture?", type: "choice", options: ["Desert", "Forest", "Mountain", "Valley"], answer: "Desert", visual: "🏜️" },
+        { task: "Which is different?", q: "Choose the word that doesn't belong:", type: "choice", options: ["impressive", "gorgeous", "amazing", "unassisted"], answer: "unassisted", visual: "🧐" },
+        { task: "Say the word:", q: "What is shown in the picture?", type: "choice", options: ["Cave", "Island", "Mountain", "Hill"], answer: "Island", visual: "🏝️" },
+        { task: "Rewrite the sentence:", q: "We didn't play football yesterday. (Write in positive form)", type: "input", answer: ["We played football yesterday"], visual: "⚽" },
+        { task: "Answer the question:", q: "When were you born?", type: "choice", options: ["I was born in 2013.", "I born in 2013.", "I am born in 2013.", "I were born in 2013."], answer: "I was born in 2013.", visual: "🎂" },
+        { task: "Complete the sentence:", q: "Jessica Watson ... around the world.", type: "input", answer: ["sailed"], visual: "🌎" },
+        { task: "Spell the word:", q: "Write the correct word for the picture:", type: "input", answer: ["island"], visual: "🏝️" },
+        { task: "Answer the question:", q: "Was it Sunday yesterday?", type: "input", answer: ["No", "No, it wasn't"], visual: "📅" },
+        { task: "Which is different?", q: "Which word is not a body of water?", type: "choice", options: ["sea", "lake", "hill", "ocean"], answer: "hill", visual: "⛰️" },
+        { task: "Say the opposite:", q: "It wasn't sunny yesterday. (Write the opposite)", type: "input", answer: ["It was sunny yesterday"], visual: "☀️" },
+        { task: "Rewrite the sentence:", q: "She enjoyed the film. (Write a negative sentence)", type: "input", answer: ["She didn't enjoy the film"], visual: "🎬" },
+        { task: "Complete the sentence:", q: "A dark place inside a mountain is a ... .", type: "input", answer: ["cave"], visual: "🔦" },
+        { task: "Complete the sentence:", q: "Jessica is very ... . She did her journey alone.", type: "input", answer: ["brave"], visual: "🦁" },
+        { task: "Complete the question:", q: "... you visit your grandparents at the weekend?", type: "choice", options: ["Did", "Do", "Was", "Were"], answer: "Did", visual: "🏡" },
+        { task: "Complete the question:", q: "How old ... your Mum in 2015?", type: "input", answer: ["was"], visual: "👩" },
+        { task: "Prepositions:", q: "I cut the paper ... a pair of scissors.", type: "input", answer: ["with"], visual: "✂️" },
+        { task: "Complete the sentence:", q: "My uncle crossed the mountain ... a horse.", type: "input", answer: ["on"], visual: "🐎" },
+        { task: "Say the word:", q: "What is shown in the picture?", type: "choice", options: ["Ocean", "Lake", "River", "Waterfall"], answer: "Ocean", visual: "🌊" },
+        { task: "Which is different?", q: "Which is NOT a geographical feature?", type: "choice", options: ["coast", "journey", "beach", "valley"], answer: "journey", visual: "🗺️" },
+        { task: "Prepositions:", q: "Jessica went to London ... plane.", type: "input", answer: ["by"], visual: "✈️" },
+        { task: "Complete the question:", q: "Can I have ... to eat?", type: "input", answer: ["something"], visual: "🍎" },
+        { task: "Rewrite the sentence:", q: "Tom travelled on foot. (Write the negative form)", type: "input", answer: ["Tom didn't travel on foot"], visual: "🚶‍♂️" },
+        { task: "Grammar:", q: "What is the Past Simple of 'GO'?", type: "choice", options: ["went", "goed", "gone", "goes"], answer: "went", visual: "🏃" },
+        { task: "Grammar:", q: "What is the Past Simple of 'WRITE'?", type: "choice", options: ["wrote", "writed", "writing", "writes"], answer: "wrote", visual: "✍️" }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let userResponse = "";
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        const visualArea = document.getElementById('visual-area');
+        const questionText = document.getElementById('question-text');
+        const answerArea = document.getElementById('answer-area');
+        const nextBtn = document.getElementById('next-btn');
+        const qCount = document.getElementById('question-count');
+        const progress = document.getElementById('progress-bar');
+
+        userResponse = "";
+        nextBtn.disabled = true;
+        qCount.innerText = `Question ${currentQ + 1} of ${questions.length}`;
+        progress.style.width = `${((currentQ) / questions.length) * 100}%`;
+
+        visualArea.innerText = q.visual;
+        questionText.innerHTML = `<span class="text-sm font-bold text-blue-500 block mb-2 uppercase tracking-wide">${q.task}</span>${q.q}`;
+        answerArea.innerHTML = "";
+
+        if (q.type === "choice") {
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 text-left border-2 border-gray-100 rounded-2xl font-medium text-lg";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('option-selected'));
+                    btn.classList.add('option-selected');
+                    userResponse = opt;
+                    nextBtn.disabled = false;
+                };
+                answerArea.appendChild(btn);
+            });
+        } else {
+            const input = document.createElement('input');
+            input.type = "text";
+            input.placeholder = "Type your answer here...";
+            input.className = "w-full p-4 border-2 border-gray-200 rounded-2xl text-center text-xl outline-none focus:border-blue-500 shadow-sm";
+            input.oninput = (e) => {
+                userResponse = e.target.value.trim();
+                nextBtn.disabled = userResponse === "";
+            };
+            setTimeout(() => input.focus(), 100);
+            answerArea.appendChild(input);
+        }
+    }
+
+    function nextQuestion() {
+        const q = questions[currentQ];
+        
+        if (q.type === "choice") {
+            if (userResponse.toLowerCase() === q.answer.toLowerCase()) score++;
+        } else {
+            const cleanUser = userResponse.toLowerCase().replace(/[.!?]/g, "").trim();
+            const isCorrect = q.answer.some(a => a.toLowerCase().replace(/[.!?]/g, "").trim() === cleanUser);
+            if (isCorrect) score++;
+        }
+
+        currentQ++;
+        if (currentQ < questions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const finalScore = document.getElementById('final-score');
+        const percentage = document.getElementById('percentage');
+        const gradeBox = document.getElementById('grade-box');
+        
+        const percent = Math.round((score / questions.length) * 100);
+        finalScore.innerText = `${score} / ${questions.length}`;
+        percentage.innerText = `${percent}% success rate`;
+
+        let grade = "";
+        let color = "";
+
+        if (percent >= 90) { grade = "Оценка: Отличен (6) 🏆"; color = "text-green-600"; }
+        else if (percent >= 75) { grade = "Оценка: Мн. Добър (5) 🌟"; color = "text-blue-600"; }
+        else if (percent >= 55) { grade = "Оценка: Добър (4) 👍"; color = "text-yellow-600"; }
+        else if (percent >= 35) { grade = "Оценка: Среден (3) 📚"; color = "text-orange-600"; }
+        else { grade = "Оценка: Слаб (2) 💪 Practice more!"; color = "text-red-600"; }
+
+        gradeBox.innerText = grade;
+        gradeBox.className = `text-3xl font-bold p-6 bg-blue-50 rounded-2xl mb-10 ${color}`;
+    }
+</script>
+</body>
+</html>
